@@ -364,26 +364,18 @@ function decorateSidebar() {
 }
 decorateSidebar();
 
-const GALLERY_LANDING = {
-  all: ['All your moments', 'Every photo, every story, all in one beautiful place.'],
-  photos: ['Your photography', 'A collection of the moments worth keeping.'],
-  videos: ['Moments in motion', 'Relive the memories that are better in motion.'],
-  favorites: ['Close to your heart', 'The memories you come back to again and again.'],
-};
+const GALLERY_ROUTES = new Set(['all', 'photos', 'videos', 'favorites']);
 function syncGalleryChrome() {
   const r = S.route;
-  const simple = r && r.view === 'grid' && GALLERY_LANDING[r.name]
+  const simple = r && r.view === 'grid' && GALLERY_ROUTES.has(r.name)
     && !r.memory && !r.album && !r.person && !r.pet && !r.area && !r.event && !r.tag
     && !S.q;
-  $('gallery-intro').hidden = !simple;
   $('gallery-nav').hidden = !simple;
   $('desktop-title').textContent = r ? (r.name === 'all' ? 'All moments' : (ROUTE_TITLES[r.name] || 'Library')) : 'All moments';
   if (!simple) return;
   // The counts are the whole library's: only on All, where that is what the page shows.
-  document.querySelector('.gallery-stats').hidden = r.name !== 'all';
-  const [title, description] = GALLERY_LANDING[r.name];
-  $('gallery-title').textContent = title;
-  $('gallery-description').textContent = description;
+  $('gallery-counts').hidden = r.name !== 'all';
+  document.querySelector('.gallery-sep').hidden = r.name !== 'all';
   document.querySelectorAll('[data-gallery-route]').forEach((a) => {
     if (a.dataset.galleryRoute === r.name) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -391,15 +383,11 @@ function syncGalleryChrome() {
 }
 function syncGalleryStatus(st) {
   if (!st) return;
-  $('gallery-photo-count').textContent = fmtInt(st.photos || 0);
-  $('gallery-video-count').textContent = fmtInt(st.videos || 0);
-  const path = (st.library_path || '').replace(/[\\/]+$/, '');
-  $('side-library-name').textContent = path ? path.split(/[\\/]/).pop() : 'My library';
-  const card = document.querySelector('.library-card');
+  $('gallery-counts').textContent = `${plural(st.photos || 0, 'photo')} · ${plural(st.videos || 0, 'video')}`;
   const scanning = !!(st.scan && st.scan.running);
-  card.classList.toggle('is-scanning', scanning);
-  card.classList.toggle('has-issue', !st.library_ok);
-  $('side-sync-label').textContent = !st.library_ok ? 'Folder unavailable' : scanning ? 'Adding new moments…' : 'Up to date';
+  const bar = $('statusbar');
+  bar.classList.toggle('is-scanning', scanning);
+  bar.classList.toggle('has-issue', !st.library_ok);
 }
 
 /** Thrown by pageApi when the page changed while waiting: the old page's answer is dropped. */
@@ -457,6 +445,8 @@ async function render() {
   $("grid").hidden = !grid;
   $("sentinel").hidden = !grid;
   $("select-btn").hidden = !grid;
+  $("sort-label").hidden = !grid;                 // only photo lists are in date order
+  document.querySelector(".top-sep").hidden = !grid;
   $("layout-btn").hidden = !grid;
   $("show-btn").hidden = !grid || S.route.name === "trash";
   $("marks-btn").hidden = !grid || S.route.name === "trash" || !!S.route.locked;
@@ -1434,8 +1424,9 @@ function renderMarksFilter() {
   if (f.camera) parts.push(f.camera);
   if (f.shape) parts.push(SHAPES[f.shape]);
   if (f.mono) parts.push("Black and white");
-  btn.textContent = parts.length ? `Filter: ${parts.join(", ")}` : "Filter";
-  btn.title = btn.textContent;
+  const label = parts.length ? `Filter: ${parts.join(", ")}` : "Filter";
+  $("marks-label").textContent = label;
+  btn.title = label;
   btn.classList.toggle("active", parts.length > 0);
   btn.setAttribute("aria-expanded", String(!$("marks-pop").hidden));
   const pop = $("marks-pop");
@@ -1495,6 +1486,20 @@ $("marks-btn").addEventListener("click", (e) => {
   e.stopPropagation();
   $("marks-pop").hidden = !$("marks-pop").hidden;
   renderMarksFilter();
+});
+$("more-btn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const pop = $("more-pop");
+  pop.hidden = !pop.hidden;
+  $("more-btn").setAttribute("aria-expanded", String(!pop.hidden));
+});
+document.addEventListener("click", (e) => {
+  const more = $("more-pop");
+  // (choosing something in it closes it; so does a click anywhere else)
+  if (!more.hidden && e.target !== $("more-btn") && !$("more-btn").contains(e.target)) {
+    more.hidden = true;
+    $("more-btn").setAttribute("aria-expanded", "false");
+  }
 });
 document.addEventListener("click", (e) => {
   const pop = $("marks-pop");
@@ -6335,6 +6340,8 @@ function updateScrubPos() {
   const f = SCRUB.starts[i] + (end - SCRUB.starts[i]) * within;
   setScrubPos(f);
   SCRUB.current = i;
+  const year = SCRUB.months[i].slice(0, 4);       // the year you are in is lit in the timeline
+  $("scrub-marks").querySelectorAll(".scrub-year").forEach((l) => l.classList.toggle("now", l.textContent === year));
   const sb = $("scrubber");
   sb.setAttribute("aria-valuenow", String(Math.round(f * 100)));
   sb.setAttribute("aria-valuetext", scrubLabel(SCRUB.months[i]));

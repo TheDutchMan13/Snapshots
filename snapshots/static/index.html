@@ -14,7 +14,7 @@
   <nav class="side" aria-label="Library">
     <div class="brand" aria-label="Snapshots photo library">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="5" y="7" width="19" height="19" rx="5"/><path d="M11 7V5h13a4 4 0 0 1 4 4v13h-4"/><circle cx="14.5" cy="14" r="2.5"/><path d="m8 23 6-6 4 4 3-3 3 3"/></svg></span>
-      <span class="brand-copy"><strong>Snapshots</strong><small>Your photo space</small></span>
+      <span class="brand-copy"><strong>Snapshots</strong></span>
     </div>
     <div class="nav-group first" aria-hidden="true">Browse</div>
     <a class="nav" href="#/" data-route="all">All</a>
@@ -48,10 +48,6 @@
     </div>
     <a class="nav quiet" href="#/trash" data-route="trash">Trash</a>
     <a class="nav quiet admin-only" href="#/settings" data-route="settings">Settings</a>
-    <div class="library-card" aria-label="Current photo library">
-      <span class="library-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-5 4 4 3-3 2 2"/></svg></span>
-      <span class="library-card-copy"><strong id="side-library-name">My library</strong><small><span class="library-dot"></span><span id="side-sync-label">Ready to explore</span></small></span>
-    </div>
     <div id="update-note" class="update-note" hidden>
       <a id="update-link" href="https://github.com/TheDutchMan13/Snapshots/releases/latest" target="_blank" rel="noopener">Version <span id="update-version"></span> is out</a>
       <button id="update-hide" class="icon-btn" type="button" aria-label="Hide this" title="Hide until the next version">&times;</button>
@@ -81,54 +77,54 @@
   <div class="main">
     <header class="top">
       <span id="top-title" class="top-title" aria-hidden="true"></span>
-      <div class="top-context" aria-hidden="true"><span class="top-context-kicker">PERSONAL LIBRARY</span><span class="top-context-title" id="desktop-title">All moments</span></div>
+      <h1 class="top-heading" id="desktop-title">All moments</h1>
       <button id="search-open" class="icon-btn" type="button" aria-label="Search" title="Search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       </button>
       <div class="search-field">
         <svg class="search-field-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
         <label class="sr-only" for="search">Search</label>
-        <input id="search" type="search" placeholder="Search your memories, people, places..." autocomplete="off" enterkeyhint="search">
+        <input id="search" type="search" placeholder="Search photos, people, places..." autocomplete="off" enterkeyhint="search">
         <kbd class="search-hint" aria-hidden="true">Ctrl K</kbd>
       </div>
       <button id="search-close" class="btn search-close" type="button">Cancel</button>
       <button id="new-items" class="chip" type="button" hidden>New photos · Show</button>
       <span class="marks-wrap">
-        <button id="marks-btn" class="btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="marks-pop" title="Show only photos with some stars, a colour label, or picks">Filter</button>
+        <button id="marks-btn" class="btn tool" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="marks-pop" title="Show only photos with some stars, a colour label, or picks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4Z"/></svg><span id="marks-label">Filter</span></button>
         <div id="marks-pop" class="menu marks-pop" hidden></div>
       </span>
-      <button id="show-btn" class="btn" type="button" title="Play these photos full screen">Slideshow</button>
-      <button id="select-btn" class="btn" type="button" aria-pressed="false">Select</button>
-      <button id="rescan" class="btn" type="button">Rescan</button>
-      <button id="layout-btn" class="icon-btn" type="button" aria-pressed="false" title="Show photos in their own shape" aria-label="Show photos in their own shape">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg>
+      <span id="sort-label" class="btn tool sort-label" title="Photos are listed newest first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0-4-4m4 4 4-4M16 20V4m0 0-4 4m4-4 4 4"/></svg><span>Newest first</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+      <span class="top-sep" aria-hidden="true"></span>
+      <button id="select-btn" class="icon-btn" type="button" aria-pressed="false" title="Select photos" aria-label="Select photos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.2 2.5 2.5 4.5-5"/></svg>
       </button>
+      <button id="show-btn" class="icon-btn" type="button" title="Play these photos full screen" aria-label="Slideshow">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7Z"/></svg>
+      </button>
+      <span class="marks-wrap">
+        <button id="more-btn" class="icon-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="more-pop" title="More" aria-label="More">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+        </button>
+        <div id="more-pop" class="menu more-pop" hidden>
+          <button id="layout-btn" type="button" aria-pressed="false" title="Show photos in their own shape" aria-label="Show photos in their own shape">Photos in their own shape</button>
+          <button id="rescan" type="button">Rescan library</button>
+        </div>
+      </span>
       <button id="upload-btn" class="btn primary" type="button" aria-label="Upload"><svg class="upload-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="upload-text">Upload</span></button>
       <input id="upload-input" class="sr-only" type="file" multiple tabindex="-1"
              accept="image/*,video/*,.heic,.heif,.avif,.mkv,.m4v,.3gp,.dng,.cr2,.cr3,.crw,.nef,.nrw,.arw,.srf,.sr2,.orf,.rw2,.raf,.pef,.srw,.3fr,.erf,.kdc,.dcr,.mrw,.mos,.iiq,.rwl,.x3f" aria-label="Choose files to upload">
     </header>
 
     <main id="scroller" class="content" tabindex="-1">
-      <section class="gallery-intro" id="gallery-intro" aria-label="Library overview" hidden>
-        <div class="gallery-intro-main">
-          <span class="gallery-eyebrow"><span class="eyebrow-spark" aria-hidden="true"></span> YOUR COLLECTION</span>
-          <h1 id="gallery-title">All your moments</h1>
-          <p id="gallery-description">A home for every photo and every memory.</p>
-        </div>
-        <div class="gallery-stats" aria-label="Library size">
-          <div class="gallery-stat"><span class="gallery-stat-icon" aria-hidden="true">▣</span><strong id="gallery-photo-count">—</strong><span>Photos</span></div>
-          <span class="gallery-stats-divider" aria-hidden="true"></span>
-          <div class="gallery-stat"><span class="gallery-stat-icon" aria-hidden="true">▶</span><strong id="gallery-video-count">—</strong><span>Videos</span></div>
-        </div>
-      </section>
       <nav class="gallery-nav" id="gallery-nav" aria-label="Browse media" hidden>
+        <span id="gallery-counts" class="gallery-counts"></span>
+        <span class="gallery-sep" aria-hidden="true"></span>
         <div class="gallery-tabs">
           <a href="#/" data-gallery-route="all">All media</a>
           <a href="#/photos" data-gallery-route="photos">Photos</a>
           <a href="#/videos" data-gallery-route="videos">Videos</a>
           <a href="#/favorites" data-gallery-route="favorites">Favourites</a>
         </div>
-        <span class="gallery-order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m0 0-4-4m4 4 4-4M15 7h6m-6 5h4m-4 5h2"/></svg> Newest first</span>
       </nav>
       <div id="page-head" class="page-head" hidden></div>
       <div id="collection" class="collection" hidden></div>
@@ -175,8 +171,8 @@
     </nav>
 
     <footer id="statusbar" class="status" role="status" aria-live="polite">
-      <span id="st-counts"></span>
       <span id="st-scan"></span>
+      <span id="st-counts"></span>
       <span id="st-work"></span>
       <span id="st-note"></span>
       <span class="spacer"></span>

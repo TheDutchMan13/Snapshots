@@ -1,5 +1,7 @@
 import io
+import os
 import sqlite3
+from datetime import datetime
 
 import pytest
 from PIL import Image
@@ -19,6 +21,11 @@ def lib(tmp_path):
     Image.new("RGBA", (100, 100), (0, 255, 0, 128)).save(root / "logo.png")
     (root / "clip.mp4").write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"0" * 5000)
     (root / "notes.txt").write_text("not media")
+    # Files without a date are dated by when they were changed: fixed, so searches such as
+    # "december" don't match them in whatever month the tests happen to run.
+    old = datetime(2021, 6, 15, 12).timestamp()
+    for name in ("logo.png", "clip.mp4"):
+        os.utime(root / name, (old, old))
     (root / ".hidden").mkdir()
     make_jpeg(root / ".hidden" / "skip.jpg", "2020:01:01 00:00:00")
     return root
