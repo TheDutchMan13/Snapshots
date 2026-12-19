@@ -5453,51 +5453,84 @@ async function importDialog() {
 
 function storageSection(ctl) {
   const box = el("div");
+  let saved = null;           // the pattern now in use: a change is saved when it differs from this
   const draw = (o) => {
-    box.replaceChildren(el("p", "muted", "Uploaded photos and videos are filed in folders inside the library, by the date they were taken (or the day they arrived if the file doesn't say). Files already in the library are never moved."));
+    saved = o.template;
+    box.replaceChildren(el("p", "muted set-lead", "Uploaded photos and videos are filed in folders inside the library, by the date they were taken (or the day they arrived if the file doesn't say). Files already in the library are never moved."));
     const [wrap, input] = field("Folder pattern", { value: o.template, maxLength: 200, spellcheck: false });
+    wrap.classList.add("pattern-field");
     const preview = el("div", "template-preview");
-    const names = el("p", "muted small");
-    names.append("You can use: ");
-    Object.entries(o.variables).forEach(([k, ex], i) => {
-      if (i) names.append(", ");
-      const b = button(`{${k}}`, "linklike chip-var", () => {
+    const tokens = el("div", "token-row");
+    tokens.setAttribute("aria-label", "Parts you can use in the pattern");
+    let problem = false;
+    const status = el("p", "autosave");
+    status.setAttribute("role", "status");
+    const say = (kind, text) => {
+      status.className = `autosave ${kind}`;
+      status.replaceChildren(el("span", null, "Changes save automatically"));
+      if (text) {
+        const mark = el("span", "autosave-state");
+        if (kind === "ok") mark.append(svgIcon("check"));
+        mark.append(text);
+        status.append(mark);
+      }
+    };
+    say("ok", "Saved");
+    let saving = null;
+    const save = () => {
+      clearTimeout(saving);
+      if (problem || !input.value.trim() || input.value === saved) return;
+      say("busy", "Saving…");
+      saving = setTimeout(async () => {
+        const sent = input.value;
+        try {
+          await api("/api/settings/storage", { method: "PUT", json: { template: sent } });
+          saved = sent;
+          ctl.error("");
+          if (input.value === sent) say("ok", "Saved"); else save();
+        } catch (err) { say("bad", "Not saved"); ctl.error(err.message); }
+      }, 700);
+    };
+    let timer = null;
+    const paint = (r) => {
+      preview.replaceChildren();
+      problem = !!r.problem;
+      if (r.problem) { preview.append(el("p", "form-error", r.problem)); return; }
+      preview.append(svgIcon("folder"), el("span", "muted", "Example:"));
+      r.examples.forEach((x, i) => {
+        if (i) preview.append(el("span", "muted", "or"));
+        preview.append(el("code", null, `${x}/`));
+      });
+    };
+    const show = () => {
+      clearTimeout(timer);
+      say("busy", input.value === saved ? "Saved" : "Saving…");
+      timer = setTimeout(async () => {
+        try { paint(await post("/api/settings/storage/preview", { template: input.value })); } catch (_) { /* closed */ }
+        if (problem) say("bad", "Not saved yet");
+        else if (input.value === saved) say("ok", "Saved");
+        else save();
+      }, 250);
+    };
+    Object.entries(o.variables).forEach(([k, ex]) => {
+      const b = button(`{${k}}`, "token", () => {
         const at = input.selectionStart ?? input.value.length;
         input.value = input.value.slice(0, at) + `{${k}}` + input.value.slice(input.selectionEnd ?? at);
         input.focus();
         show();
       });
       b.title = ex;
-      names.append(b);
+      tokens.append(b);
     });
-    let timer = null;
-    const paint = (r) => {
-      preview.replaceChildren();
-      if (r.problem) { preview.append(el("p", "form-error", r.problem)); return; }
-      preview.append(el("span", "muted small", "For example: "));
-      r.examples.forEach((x, i) => {
-        if (i) preview.append(el("span", "muted small", " or "));
-        preview.append(el("code", null, `${x}/`));
-      });
-    };
-    const show = () => {
-      clearTimeout(timer);
-      timer = setTimeout(async () => {
-        try { paint(await post("/api/settings/storage/preview", { template: input.value })); } catch (_) { /* closed */ }
-      }, 200);
-    };
     input.addEventListener("input", show);
     paint(o);
     const presets = el("div", "row-actions");
+    presets.append(el("span", "muted small", "Or start from:"));
     for (const [label, t] of [["Year / month", "Uploads/{year}/{month}"], ["Year / month name", "Uploads/{year}/{monthname}"],
       ["Year / date", "Uploads/{year}/{date}"], ["Person / year", "Uploads/{user}/{year}"]]) {
       presets.append(button(label, "btn small", () => { input.value = t; show(); }));
     }
-    const save = button("Save", "btn small primary", async () => {
-      try { draw(await api("/api/settings/storage", { method: "PUT", json: { template: input.value } })); ctl.error(""); flashNote("Upload folders saved"); }
-      catch (err) { ctl.error(err.message); }
-    });
-    box.append(wrap, names, preview, presets, save);
+    box.append(wrap, tokens, preview, presets, status);
   };
   return { box, draw };
 }
@@ -5891,11 +5924,79 @@ const SETTINGS_TABS = [
   ["system", "Windows and more"],
 ];
 
+const ICON = {
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  file: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9.5 13h6M9.5 17h6"/>',
+  sliders: '<path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6m-4 4v6"/>',
+  database: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  cloud: '<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 8.5 4.5 4.5 0 0 1 17 18Z"/><path d="M12 12v6m0-6-2.5 2.5M12 12l2.5 2.5"/>',
+  face: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.8 1.2 2 1.8 3.5 1.8s2.7-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.7 3-5.5 6.5-5.5s5.8 1.8 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.2 2.3 3.6 5.2"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/>',
+  power: '<path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8m-4-4v4"/>',
+  link: '<path d="M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  scan: '<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+};
+const svgIcon = (name, cls) => {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("aria-hidden", "true");
+  if (cls) s.setAttribute("class", cls);
+  s.innerHTML = ICON[name];
+  return s;
+};
+/** What each settings card is called, what it is for, and its icon. */
+const SETTINGS_CARDS = {
+  "Library folders": ["folder", "Library folders", "Choose where Snapshots looks for your photos and videos."],
+  "Where uploads go": ["folder", "Upload organization", "Choose where new uploads are saved."],
+  "XMP files beside photos": ["file", "XMP files beside photos", "Keep your edits in small files beside the photos, for other programs."],
+  "Sorting": ["sliders", "Sorting", "Keep screenshots, documents and receipts out of the way."],
+  "Database backups": ["database", "Database backups", "Copies of Snapshots' own data, made automatically."],
+  "Offsite copy of the photos": ["cloud", "Offsite copy of the photos", "Keep a second copy of your photos somewhere else."],
+  "Face grouping": ["face", "Face grouping", "Find and group the people in your photos."],
+  "Accounts and imports": ["users", "Accounts and imports", "Accounts for the family, and photos brought in from elsewhere."],
+  "Video conversion": ["video", "Video conversion", "Play videos that your browser can't open."],
+  "Updates": ["refresh", "Updates", "Find out when a new version of Snapshots is out."],
+  "Start with Windows": ["power", "Start with Windows", "Open Snapshots when you sign in."],
+  "Start menu and desktop": ["monitor", "Start menu and desktop", "Shortcuts for opening Snapshots."],
+  "Webhooks": ["link", "Webhooks", "Tell other apps when something happens in your library."],
+};
+
+/** A small "..." button that opens a menu of choices; any click elsewhere closes it. */
+function rowMenu(label, choices) {
+  const wrap = el("span", "row-menu");
+  const btn = el("button", "row-menu-btn");
+  btn.type = "button";
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
+  btn.setAttribute("aria-haspopup", "true");
+  btn.setAttribute("aria-expanded", "false");
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+  const pop = el("div", "menu row-pop");
+  pop.hidden = true;
+  for (const [text, fn] of choices) pop.append(button(text, null, () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); fn(); }));
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.querySelectorAll(".row-pop").forEach((p) => { if (p !== pop) p.hidden = true; });
+    pop.hidden = !pop.hidden;
+    btn.setAttribute("aria-expanded", String(!pop.hidden));
+  });
+  wrap.append(btn, pop);
+  return wrap;
+}
+document.addEventListener("click", () => {
+  document.querySelectorAll(".row-pop").forEach((p) => { p.hidden = true; if (p.previousSibling) p.previousSibling.setAttribute("aria-expanded", "false"); });
+});
+
 /** Settings, as a page with tabs (administrators). */
 async function renderSettings() {
   if (!S.me || !S.me.is_admin) { showEmpty("Settings are for administrators", "Ask the person who set up Snapshots."); return; }
   const tab = SETTINGS_TABS.some(([k]) => k === S.route.tab) ? S.route.tab : "library";
-  headRow("Settings", null, []);
   const wrap = el("div", "settings");
   const tabs = el("nav", "set-tabs");
   tabs.setAttribute("aria-label", "Settings");
@@ -5917,46 +6018,72 @@ async function renderSettings() {
   try { data = await api("/api/settings"); } catch (e) { ctl.error(e.message); return; }
   if (!panel.isConnected) return;
   const section = (title, ...content) => {
-    const box = el("div", "set-section");
-    box.append(el("h3", "section-title small", title), ...content);
+    const [icon, name, about] = SETTINGS_CARDS[title] || ["folder", title, ""];
+    const box = el("section", "set-section");
+    const head = el("div", "set-card-head");
+    const tile = el("span", "set-card-icon");
+    tile.append(svgIcon(icon));
+    const words = el("div", "set-card-words");
+    words.append(el("h3", "set-card-title", name));
+    if (about) words.append(el("p", "set-card-about", about));
+    head.append(tile, words);
+    box.append(head, ...content);
     panel.append(box);
     return box;
   };
 
   if (tab === "library") {
-    const libs = el("div");
+    const libs = el("div", "folder-list");
     const drawLibs = async (fresh) => {
       if (fresh) { try { data = await api("/api/settings"); } catch (e) { ctl.error(e.message); return; } }
       libs.replaceChildren();
       for (const l of data.libraries) {
-        const r = el("div", "user-row");
+        const r = el("div", "folder-row");
+        r.append(el("span", `folder-badge ${l.main ? "main" : "extra"}`, l.main ? "Main library" : "Extra folder"));
         const who = el("div", "who");
         who.append(el("div", "path", l.path), el("div", "role",
-          `${l.main ? "Main library (uploads go here)" : "Extra folder"} · ${plural(l.items, "item")}${l.available ? "" : " · not connected"}`));
+          `${plural(l.items, "item")}${l.main ? " · new uploads go here" : ""}${l.available ? "" : " · not connected"}`));
         r.append(who);
-        if (!l.main) r.append(button("Remove", "btn small", async () => {
+        if (!l.main) r.append(rowMenu(`More about ${l.path}`, [["Remove from Snapshots", async () => {
           const ok = await confirmBox("Remove this folder from Snapshots?",
             `Its ${plural(l.items, "item")} leave Snapshots, with their albums, tags and faces. The files in ${l.path} are not touched.`,
             "Remove folder", true);
           if (!ok) return;
           try { await api(`/api/libraries?path=${encodeURIComponent(l.path)}`, { method: "DELETE" }); ctl.error(""); drawLibs(true); refreshStatus(); }
           catch (e) { ctl.error(e.message); }
-        }));
+        }]]));
         libs.append(r);
       }
     };
     drawLibs(false);
-    const [a, path] = field("Add another folder (another drive, or a phone backup folder)", { placeholder: "D:\\Phone backup", maxLength: 1000 });
-    const add = button("Add folder", "btn primary", async () => {
-      try {
-        await post("/api/libraries", { path: path.value.trim() });
-        path.value = ""; ctl.error("");
-        flashNote("Folder added. Snapshots is reading it now.");
-        drawLibs(true); refreshStatus();
-      } catch (e) { ctl.error(e.message); }
+    const add = button("", "btn add-folder", async () => {
+      await modal({
+        title: "Add a folder", ok: "Add folder",
+        build: (body) => {
+          const [wrap, path] = field("Folder (another drive, or a phone backup folder)", { placeholder: "D:\\Phone backup", maxLength: 1000 });
+          body.append(wrap);
+          return { submit: async () => {
+            if (!path.value.trim()) throw new Error("Please type the folder's path.");
+            await post("/api/libraries", { path: path.value.trim() });
+            ctl.error("");
+            flashNote("Folder added. Snapshots is reading it now.");
+            drawLibs(true); refreshStatus();
+            return true;
+          } };
+        },
+      });
     });
-    section("Library folders", libs, a, add,
-      el("p", "muted small", "Snapshots only reads these folders. Nothing in them is changed, except by Delete permanently in the trash (and .xmp files beside photos, if you turn those on below)."));
+    add.prepend(svgIcon("plus"));
+    add.append("Add folder");
+    const rescan = button("", "btn rescan-folders", () => $("rescan").click());
+    rescan.prepend(svgIcon("scan"));
+    rescan.append("Rescan library");
+    rescan.disabled = $("rescan").disabled;
+    const folderActions = el("div", "folder-actions");
+    folderActions.append(add, el("span", "spacer"), rescan);
+    const lockNote = el("p", "set-note");
+    lockNote.append(svgIcon("lock"), el("span", null, "Snapshots only reads these folders. Nothing in them is changed, except by Delete permanently in the trash (and .xmp files beside photos, if you turn those on below)."));
+    section("Library folders", libs, folderActions, lockNote);
     const store = storageSection(ctl);
     section("Where uploads go", store.box);
     store.draw(data.storage);

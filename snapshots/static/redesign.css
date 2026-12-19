@@ -348,6 +348,102 @@ body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; lett
   .marks-pop { top: 56px; }
   .more-pop { position: fixed; top: 64px; right: 12px; left: auto; }
 }
+/* ---- Settings: a column of cards, each with an icon, a name and what it is for */
+.settings { grid-template-columns: 250px minmax(0, 1fr); gap: 34px; margin-top: 0; }
+.set-tabs { top: 0; gap: 6px; }
+.set-tab { padding: 13px 20px; border-radius: 12px; color: var(--text-soft); font-size: 17px; font-weight: 450; text-decoration: none; }
+.set-tab:hover { background: var(--surface-hover); }
+.set-tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.set-panel { max-width: 1100px; padding: 0; border: 0; border-radius: 0; background: none; display: flex; flex-direction: column; gap: 24px; }
+.set-panel > .set-error { padding: 0; }
+.set-section, .set-section + .set-section {
+  margin: 0; padding: 26px 28px 28px; border: 1px solid var(--border); border-radius: 20px;
+  background: var(--surface); box-shadow: 0 1px 3px rgba(20, 40, 33, .04);
+}
+.set-card-head { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+.set-card-icon { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 15px; background: var(--accent-soft); color: var(--accent-ink); }
+.set-card-icon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.set-card-title { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 720; letter-spacing: -.03em; }
+.set-card-about { margin: 4px 0 0; color: var(--muted); font-size: 16px; }
+.set-section .set-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.55; }
+.set-section .section-title.small { margin: 22px 0 6px; font-size: 17px; font-weight: 650; }
+.set-section .btn { border-radius: 11px; }
+.set-section .field { margin: 12px 0; }
+.set-section .field > span { font-weight: 600; font-size: 15px; }
+.set-section .field input:not([type="checkbox"]):not([type="radio"]), .set-section .field select {
+  height: 46px; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--field); color: var(--text); font-size: 17px;
+}
+.set-section .field input:focus { outline: none; background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+.set-section .field.inline > span { font-weight: 450; }
+.cfg-note { margin-top: 4px; }
+
+/* the folders Snapshots reads */
+.folder-list { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.folder-row { display: flex; align-items: center; gap: 22px; padding: 18px 24px; }
+.folder-row + .folder-row { border-top: 1px solid var(--border); }
+.folder-row .who { flex: 1; min-width: 0; }
+.folder-row .path { font-size: 19px; font-weight: 600; overflow-wrap: anywhere; letter-spacing: -.015em; }
+.folder-row .role { margin-top: 2px; font-size: 15px; color: var(--muted); }
+.folder-badge { flex: none; min-width: 144px; padding: 9px 12px; border-radius: 9px; text-align: center; font-size: 13px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+.folder-badge.main { background: var(--accent); color: var(--accent-text); }
+.folder-badge.extra { background: var(--accent-soft); color: var(--accent-ink); }
+.row-menu { position: relative; flex: none; }
+.row-menu-btn { display: grid; place-items: center; width: 44px; height: 38px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); color: var(--text-soft); cursor: pointer; }
+.row-menu-btn:hover { background: var(--surface-hover); }
+.row-menu-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.row-pop { top: calc(100% + 6px); bottom: auto; left: auto; right: 0; margin: 0; min-width: 210px; border-radius: 12px; box-shadow: var(--shadow); }
+.folder-actions { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
+.folder-actions .btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; font-size: 18px; font-weight: 500; }
+.folder-actions .btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.folder-actions .add-folder { border: 1.5px solid var(--accent); color: var(--accent-ink); font-weight: 600; background: var(--surface); }
+.folder-actions .add-folder:hover { background: var(--accent-soft); }
+.folder-actions .rescan-folders { border: 1px solid var(--border-strong); color: var(--text); background: var(--surface); }
+.set-note { display: flex; align-items: center; gap: 16px; margin: 0; padding: 16px 20px; border-radius: 12px; background: var(--accent-soft); color: var(--text-soft); font-size: 15.5px; line-height: 1.5; }
+.set-note svg { flex: none; width: 28px; height: 28px; fill: none; stroke: var(--accent-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the pattern for uploads */
+.pattern-field { max-width: none; }
+.token-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 14px; }
+.token { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font: 600 15px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; cursor: pointer; }
+.token:hover { background: color-mix(in srgb, var(--accent-soft) 70%, var(--accent) 30%); }
+.template-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 48px; margin: 0 0 14px; padding: 10px 18px; border-radius: 12px; background: var(--accent-soft); font-size: 17px; }
+.template-preview svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--accent-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.template-preview code { font-size: 17px; font-weight: 700; }
+.template-preview .form-error { padding: 0; }
+.autosave { display: flex; align-items: center; gap: 22px; margin: 14px 0 0; color: var(--muted); font-size: 16px; }
+.autosave-state { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; color: var(--text-soft); }
+.autosave.ok .autosave-state { color: var(--accent-ink); }
+.autosave.ok .autosave-state svg { width: 24px; height: 24px; padding: 4px; border-radius: 50%; background: var(--accent); fill: none; stroke: var(--accent-text); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; box-sizing: border-box; }
+.autosave.bad .autosave-state { color: var(--danger); }
+
+@media (max-width: 1100px) and (min-width: 721px) {
+  .settings { grid-template-columns: 200px minmax(0, 1fr); gap: 22px; }
+  .set-tab { padding: 11px 14px; font-size: 16px; }
+  .folder-badge { min-width: 120px; }
+}
+@media (max-width: 720px) {
+  .settings { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .set-tab { padding: 8px 14px; border: 1px solid var(--border); background: var(--surface); font-size: 15px; border-radius: 999px; }
+  .set-tab[aria-current="page"] { border-color: var(--accent-line); }
+  .set-panel { gap: 14px; }
+  .set-section, .set-section + .set-section { padding: 18px 16px 20px; border-radius: 16px; }
+  .set-card-head { gap: 12px; margin-bottom: 14px; }
+  .set-card-icon { width: 44px; height: 44px; border-radius: 12px; }
+  .set-card-icon svg { width: 22px; height: 22px; }
+  .set-card-title { font-size: 19px; }
+  .set-card-about { font-size: 14px; }
+  .folder-row { flex-wrap: wrap; gap: 10px 14px; padding: 14px 16px; }
+  .folder-row .who { flex-basis: 100%; order: 3; }
+  .folder-badge { min-width: 0; padding: 6px 10px; font-size: 11px; }
+  .folder-row .path { font-size: 16px; }
+  .row-menu { margin-left: auto; }
+  .folder-actions { flex-wrap: wrap; }
+  .folder-actions .spacer { display: none; }
+  .folder-actions .btn { flex: 1 1 auto; justify-content: center; height: 44px; padding: 0 14px; font-size: 16px; }
+  .set-note { font-size: 14px; gap: 12px; padding: 14px; }
+  .autosave { flex-wrap: wrap; gap: 6px 16px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tile, .tile img, .side .nav, .memories .memory, #st-scan::before { transition: none; animation: none; }
   .tile:hover, .memories .memory:hover { transform: none; }
